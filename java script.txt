@@ -1,0 +1,42 @@
+import React, { useState, useEffect } from 'react';
+import Weather from './Weather';
+import './App.css';
+
+function App() {
+  const [lat, setLat] = useState(null);
+  const [long, setLong] = useState(null);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLat(position.coords.latitude);
+        setLong(position.coords.longitude);
+      },
+      (error) => console.error('Geolocation error:', error)
+    );
+  }, []);
+
+  useEffect(() => {
+    if (lat && long) {
+      fetch(`${process.env.REACT_APP_API_URL}/weather?lat=${lat}&lon=${long}&units=metric&appid=${process.env.REACT_APP_API_KEY}`)
+        .then(res => res.json())
+        .then(result => {
+          setData(result);
+          setLoading(false);
+        })
+        .catch(error => console.error('API error:', error));
+    }
+  }, [lat, long]);
+
+  if (loading) return <div className="loader">Loading weather...</div>;
+
+  return (
+    <div className="App">
+      {data && <Weather weatherData={data} />}
+    </div>
+  );
+}
+
+export default App;

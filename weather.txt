@@ -1,0 +1,25 @@
+import React from 'react';
+import moment from 'moment';
+import 'moment/locale/en-gb';
+
+const Weather = ({ weatherData }) => {
+  if (!weatherData) return null;
+
+  const sunrise = new Date(weatherData.sys.sunrise * 1000).toLocaleTimeString('en-IN');
+  const sunset = new Date(weatherData.sys.sunset * 1000).toLocaleTimeString('en-IN');
+
+  return (
+    <div className="weather-card">
+      <h1>{weatherData.name}</h1>
+      <p>{moment().format('dddd, MMMM Do YYYY')}</p>
+      <div className="weather-info">
+        <div className="temp">{Math.round(weatherData.main.temp)}°C</div>
+        <div>{weatherData.weather[0].main}</div>
+        <div>Humidity: {weatherData.main.humidity}%</div>
+        <div>Sunrise: {sunrise} | Sunset: {sunset}</div>
+      </div>
+    </div>
+  );
+};
+
+export default Weather;
